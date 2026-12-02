@@ -77,6 +77,7 @@ jobs:
       - run: scripts/check-no-comments.sh
       - run: scripts/check-assets.sh
       - run: scripts/check-sounds.sh
+      - run: scripts/check-notices.sh
       - run: scripts/check-toolchain.sh
       - run: scripts/check-deps.sh
       - run: scripts/check-public-api.sh
