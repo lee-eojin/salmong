@@ -13,10 +13,10 @@ fail() {
   exit 1
 }
 
-shipped=$(cargo tree --locked -p salmong-game --target "$target" -e normal,no-proc-macro --prefix none --format '{p}' \
+shipped=$(cargo tree --color never --locked -p salmong-game --target "$target" -e normal,no-proc-macro --prefix none --format '{p}' \
   | grep -v ' (' | sed 's/ v/ /' | sort -u)
 
-crates=$(cargo metadata --locked --format-version 1 --filter-platform "$target" | jq -r --arg shipped "$shipped" '
+crates=$(cargo metadata --color never --locked --format-version 1 --filter-platform "$target" | jq -r --arg shipped "$shipped" '
   ($shipped | split("\n")) as $set
   | [.packages[] | select(.source != null) | select((.name + " " + .version) as $k | $set | index($k))]
   | sort_by(.name, .version)[]
