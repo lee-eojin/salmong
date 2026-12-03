@@ -1,0 +1,44 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: deploy
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: 1.99.1
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.1
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: deploy
+      - run: scripts/install-web-tools.sh
+      - run: cargo fetch --locked
+      - run: scripts/measure-size.sh | tee size.txt
+      - run: npx --yes netlify-cli@27.19.0 deploy --prod --dir=dist --site "$NETLIFY_SITE_ID" --json | tee deploy.json
+      - run: scripts/check-hosted.sh "$(jq -r .url deploy.json)" dist | tee hosted.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deploy
+          path: |
+            size.txt
+            deploy.json
+            hosted.json
