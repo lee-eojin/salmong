@@ -109,6 +109,12 @@ Before you start a milestone unit, run `scripts/claim-unit.sh <unit>`. It pushes
 
 To confirm that this README is still true, run `scripts/check-readme.sh`. It runs every command above and follows every link.
 
+## Deploy
+
+`netlify.toml` publishes `dist/` without a build step and serves `.wasm` as `application/wasm`. The `deploy` workflow in `.github/workflows/deploy.yml` runs only when started by hand (`workflow_dispatch`), so a push or a pull request never publishes. It installs the pinned web tools with `scripts/install-web-tools.sh`, builds with `scripts/measure-size.sh`, deploys with `netlify-cli` 27.19.0, and then runs `scripts/check-hosted.sh <url> <dist>`. It needs the repository secrets `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`.
+
+`scripts/check-hosted.sh <url> <dist>` fetches every file of `dist/` twice, once with `Accept-Encoding: identity` and once with the encodings Chrome sends. It exits 1 if a status is not 200, a decoded body differs from the file in `dist/`, or a `.wasm` file is not served as `application/wasm`. It prints one line of JSON with the bytes on the wire and whether they pass the 6,000,000-byte target, and it does not fail on size.
+
 ## Licence
 
 salmong is licensed under either of [the MIT licence](LICENSE-MIT.txt) or [the Apache License, Version 2.0](LICENSE-APACHE.txt), at your option. The licence covers the code, the shader art and the scenario pack.
